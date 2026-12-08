@@ -17,16 +17,8 @@ jobs:
           import json, urllib.request, re, concurrent.futures, struct, html
           from html.parser import HTMLParser
           from urllib.parse import urlsplit
-          groups={
-            '03-Moscow':['lXaOSpd_UQw','hXuwAvZUfpU','nZX6nfVrQY4','cqOKva9CyWc'],
-            '04-Petersburg':['h5mL01OCJTA','t4TavjXbXcs','liziLuNSQLQ','Q9uv_c4U_so','dc1jdM32RBc'],
-            '05-Petersburg':['dc1jdM32RBc','I0SumVRbPUw','Q9uv_c4U_so','h5mL01OCJTA','t4TavjXbXcs'],
-            '06-Moscow':['IvV6InbRep8','UIJpiBxEDSg','vm8VfUR5ECw','SiA85GZmAR8','4qTxgWB1qhs'],
-            '07-Moscow':['V4ufSrzjUEM','gsZjfqKKffI','lSfcoDatqmQ','kDgJE_RFfyM','71OqpSyzQ98'],
-            '08-Moscow':['m7yUZ2VZkHo','UIJpiBxEDSg','71OqpSyzQ98','IvV6InbRep8','V4ufSrzjUEM'],
-            '10-Petersburg':['KVnvmPCSRlA','MgLJBG3wTSs','fteD0Y0cKEw','FeIT3-KyhoQ','Bi1f5RfoMZc','dub-Pd0HuMI'],
-            '10-Moscow':['-aLWmUOiJ7s','PnpmAQuOrxU','RFFyXlnzK-g','vjrIzVzm7ys','tVMH8oeGPg4'],
-            '12-Moscow':['J7uKoZYLncw','zNrKAbRsF14','GEIRW2gSg54','uYvYWh3_xmM','9rGjL68h5N8','dK1qNC_qkgo']}
+          groups={"03-Moscow":["pBVqgWHbMN4"],"04-Petersburg":["3DnsTiroetE"],"05-Petersburg":["h5mL01OCJTA"],"06-Moscow":["SiA85GZmAR8"],"07-Moscow":["IvV6InbRep8"],"08-Moscow":["V4ufSrzjUEM"],"10-Petersburg":["KVnvmPCSRlA"],"10-Moscow":["vjrIzVzm7ys"],"12-Moscow":["CqbMG_EVVoU"]}
+          direct={"V4ufSrzjUEM":"https://images.unsplash.com/photo-1685305606504-f82c7d161635"}
           class Page(HTMLParser):
               def __init__(self): super().__init__(convert_charrefs=True); self.og=[]
               def handle_starttag(self,tag,attrs):
@@ -54,6 +46,11 @@ jobs:
               raise ValueError('no dimensions')
           def check(id):
               try:
+                  if id in direct:
+                      root=direct[id]
+                      w,h=dims(root+'?fm=jpg')
+                      retained=min(w,h*16/9)*min(h,w*9/16)/(w*h)
+                      return dict(id=id,url=root,w=w,h=h,retained=round(retained*100,1),ok=w>=3840 and h>=2160 and w>=h and retained>=0.70)
                   try:
                       with req('https://unsplash.com/photos/'+id) as r:
                           page=Page(); page.feed(r.read(3000000).decode('utf-8','replace'))
