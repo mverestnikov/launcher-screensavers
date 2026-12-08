@@ -17,9 +17,9 @@ jobs:
           import json, urllib.request, re, concurrent.futures, struct, html
           from html.parser import HTMLParser
           from urllib.parse import urlsplit
-          groups={"03-Moscow":["HbvqXIZUXT4","0kDHBhnbVN8","Zqr8myIh7zE"],"10-Petersburg":["MgLJBG3wTSs"],"10-Moscow":["WVC6Y0Kdz9E","VRJ6oqE7_Fc"]}
-          direct={"HbvqXIZUXT4":"https://images.unsplash.com/photo-1755548289390-a15d704d01e6","0kDHBhnbVN8":"https://images.unsplash.com/photo-1771706815873-63bc60e4ac04","Zqr8myIh7zE":"https://images.unsplash.com/photo-1766247096100-78c66cdc6da0","MgLJBG3wTSs":"https://images.unsplash.com/photo-1664387526650-8db975ce64d9","WVC6Y0Kdz9E":"https://images.unsplash.com/photo-1757919785919-d6d63f8110ab","VRJ6oqE7_Fc":"https://images.unsplash.com/photo-1748324536031-143d9c8ada1d"}
-          pages={}
+          groups={"10-Petersburg":["MJ3lWzAKP5U","On2daYL0WiA","fteD0Y0cKEw","Pz8MGx9Z39c"]}
+          direct={}
+          pages={"MJ3lWzAKP5U":"https://unsplash.com/photos/white-neoclassical-building-with-columns-and-autumn-trees-MJ3lWzAKP5U","On2daYL0WiA":"https://unsplash.com/photos/a-pond-in-front-of-a-large-building-On2daYL0WiA","fteD0Y0cKEw":"https://unsplash.com/photos/fallen-autumn-leaves-foreground-a-ship-on-a-city-river-fteD0Y0cKEw","Pz8MGx9Z39c":"https://unsplash.com/photos/an-aerial-view-of-a-lake-surrounded-by-trees-Pz8MGx9Z39c"}
           class Page(HTMLParser):
               def __init__(self): super().__init__(convert_charrefs=True); self.og=[]
               def handle_starttag(self,tag,attrs):
