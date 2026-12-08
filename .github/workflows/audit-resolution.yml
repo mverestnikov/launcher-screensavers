@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Measure source and preview JPEG dimensions without changing catalog
+      - name: Verify staged 4K catalog original and final image dimensions
         run: |
           python3 - <<'PY'
           import json, urllib.request, re, concurrent.futures, collections, struct, time
@@ -47,7 +47,7 @@ jobs:
                   candidates={'original':root,'fullHD':root[:-4]+'_1920.jpg','preview':u}
               else:
                   root=u.split('?')[0]
-                  candidates={'original':root+'?fm=jpg','preview':u}
+                  candidates={'original':root if i['id'].startswith('pexels-') else root+'?fm=jpg','preview':u}
               for k,v in candidates.items(): row[k]=jpeg_dims(v)
               original=row['original']
               if 'w' in original:
@@ -60,4 +60,5 @@ jobs:
               results=list(pool.map(audit,tasks))
           for r in results: print('AUDIT '+json.dumps(r,ensure_ascii=False,separators=(',',':')))
           print('SUMMARY '+json.dumps({'total':len(results),'original_ok':sum('w' in r['original'] for r in results),'preview_ok':sum('w' in r['preview'] for r in results),'native4k':sum(r.get('native_4k',False) for r in results),'vertical':sum(r['original'].get('h',0)>r['original'].get('w',0) for r in results)}))
+          assert len(results)==144 and all(r.get('native_4k') and r.get('preview')=={'w':3840,'h':2160} for r in results), '4K verification failed'
           PY
