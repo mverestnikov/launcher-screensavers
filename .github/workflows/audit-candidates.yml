@@ -18,8 +18,8 @@ jobs:
           from html.parser import HTMLParser
           from urllib.parse import urlsplit
           groups={"03-Moscow":["lvJZhHOIJJ4"],"10-Petersburg":["Pz8MGx9Z39c"],"10-Moscow":["qMkTOMz_Cy0"]}
-          direct={}
-          pages={}
+          direct={"lvJZhHOIJJ4":"https://images.unsplash.com/photo-1520106212299-d99c443e4568"}
+          pages={"Pz8MGx9Z39c":"https://unsplash.com/photos/an-aerial-view-of-a-lake-surrounded-by-trees-Pz8MGx9Z39c","qMkTOMz_Cy0":"https://unsplash.com/photos/pavilion-with-golden-star-in-moscow-qMkTOMz_Cy0"}
           class Page(HTMLParser):
               def __init__(self): super().__init__(convert_charrefs=True); self.og=[]
               def handle_starttag(self,tag,attrs):
