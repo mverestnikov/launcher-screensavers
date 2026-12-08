@@ -18,7 +18,8 @@ jobs:
           from html.parser import HTMLParser
           from urllib.parse import urlsplit
           groups={"03-Moscow":["pBVqgWHbMN4"],"04-Petersburg":["3DnsTiroetE"],"05-Petersburg":["h5mL01OCJTA"],"06-Moscow":["SiA85GZmAR8"],"07-Moscow":["IvV6InbRep8"],"08-Moscow":["V4ufSrzjUEM"],"10-Petersburg":["KVnvmPCSRlA"],"10-Moscow":["vjrIzVzm7ys"],"12-Moscow":["CqbMG_EVVoU"]}
-          direct={"V4ufSrzjUEM":"https://images.unsplash.com/photo-1685305606504-f82c7d161635"}
+          direct={"3DnsTiroetE":"https://images.unsplash.com/photo-1655802232153-f57dc1b4887a","h5mL01OCJTA":"https://images.unsplash.com/photo-1658263327276-1edf5e436b28","SiA85GZmAR8":"https://images.unsplash.com/photo-1780376708630-b42bd8e16f6a","IvV6InbRep8":"https://images.unsplash.com/photo-1749971496139-cbde7fb92e57","V4ufSrzjUEM":"https://images.unsplash.com/photo-1685305606504-f82c7d161635","CqbMG_EVVoU":"https://images.unsplash.com/photo-1512910708353-259f976dd871"}
+          pages={"KVnvmPCSRlA":"https://unsplash.com/photos/a-lake-surrounded-by-lots-of-trees-with-a-building-in-the-background-KVnvmPCSRlA","vjrIzVzm7ys":"https://unsplash.com/photos/a-park-bench-in-the-middle-of-a-wooded-area-vjrIzVzm7ys"}
           class Page(HTMLParser):
               def __init__(self): super().__init__(convert_charrefs=True); self.og=[]
               def handle_starttag(self,tag,attrs):
@@ -52,7 +53,7 @@ jobs:
                       retained=min(w,h*16/9)*min(h,w*9/16)/(w*h)
                       return dict(id=id,url=root,w=w,h=h,retained=round(retained*100,1),ok=w>=3840 and h>=2160 and w>=h and retained>=0.70)
                   try:
-                      with req('https://unsplash.com/photos/'+id) as r:
+                      with req(pages.get(id,'https://unsplash.com/photos/'+id)) as r:
                           page=Page(); page.feed(r.read(3000000).decode('utf-8','replace'))
                       root=next(u.split('?')[0] for u in page.og if urlsplit(u).hostname=='images.unsplash.com' and '/photo-' in u)
                   except Exception:
