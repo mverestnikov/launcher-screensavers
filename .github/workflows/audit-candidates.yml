@@ -17,9 +17,9 @@ jobs:
           import json, urllib.request, re, concurrent.futures, struct, html
           from html.parser import HTMLParser
           from urllib.parse import urlsplit
-          groups={"10-Petersburg":["MJ3lWzAKP5U","On2daYL0WiA","fteD0Y0cKEw","Pz8MGx9Z39c"]}
-          direct={}
-          pages={"MJ3lWzAKP5U":"https://unsplash.com/photos/white-neoclassical-building-with-columns-and-autumn-trees-MJ3lWzAKP5U","On2daYL0WiA":"https://unsplash.com/photos/a-pond-in-front-of-a-large-building-On2daYL0WiA","fteD0Y0cKEw":"https://unsplash.com/photos/fallen-autumn-leaves-foreground-a-ship-on-a-city-river-fteD0Y0cKEw","Pz8MGx9Z39c":"https://unsplash.com/photos/an-aerial-view-of-a-lake-surrounded-by-trees-Pz8MGx9Z39c"}
+          groups={"10-Petersburg":["pexels-15513873","pexels-15513877","pexels-15513878"]}
+          direct={"pexels-15513873":"https://images.pexels.com/photos/15513873/pexels-photo-15513873.jpeg","pexels-15513877":"https://images.pexels.com/photos/15513877/pexels-photo-15513877.jpeg","pexels-15513878":"https://images.pexels.com/photos/15513878/pexels-photo-15513878.jpeg"}
+          pages={}
           class Page(HTMLParser):
               def __init__(self): super().__init__(convert_charrefs=True); self.og=[]
               def handle_starttag(self,tag,attrs):
