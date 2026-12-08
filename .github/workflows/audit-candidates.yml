@@ -1,0 +1,74 @@
+name: Audit replacement candidates
+on:
+  push:
+    branches: [audit/image-resolution]
+    paths: ['.github/workflows/audit-candidates.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check original image dimensions and 16 by 9 retention
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, re, concurrent.futures, struct, html
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          groups={
+            '03-Moscow':['lXaOSpd_UQw','hXuwAvZUfpU','nZX6nfVrQY4','cqOKva9CyWc'],
+            '04-Petersburg':['h5mL01OCJTA','t4TavjXbXcs','liziLuNSQLQ','Q9uv_c4U_so','dc1jdM32RBc'],
+            '05-Petersburg':['dc1jdM32RBc','I0SumVRbPUw','Q9uv_c4U_so','h5mL01OCJTA','t4TavjXbXcs'],
+            '06-Moscow':['IvV6InbRep8','UIJpiBxEDSg','vm8VfUR5ECw','SiA85GZmAR8','4qTxgWB1qhs'],
+            '07-Moscow':['V4ufSrzjUEM','gsZjfqKKffI','lSfcoDatqmQ','kDgJE_RFfyM','71OqpSyzQ98'],
+            '08-Moscow':['m7yUZ2VZkHo','UIJpiBxEDSg','71OqpSyzQ98','IvV6InbRep8','V4ufSrzjUEM'],
+            '10-Petersburg':['KVnvmPCSRlA','MgLJBG3wTSs','fteD0Y0cKEw','FeIT3-KyhoQ','Bi1f5RfoMZc','dub-Pd0HuMI'],
+            '10-Moscow':['-aLWmUOiJ7s','PnpmAQuOrxU','RFFyXlnzK-g','vjrIzVzm7ys','tVMH8oeGPg4'],
+            '12-Moscow':['J7uKoZYLncw','zNrKAbRsF14','GEIRW2gSg54','uYvYWh3_xmM','9rGjL68h5N8','dK1qNC_qkgo']}
+          class Page(HTMLParser):
+              def __init__(self): super().__init__(convert_charrefs=True); self.og=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='meta' and a.get('property')=='og:image': self.og.append(a.get('content',''))
+          def req(url,ran=False):
+              headers={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36','Accept':'image/jpeg' if ran else 'text/html,*/*'}
+              if ran: headers['Range']='bytes=0-524287'
+              return urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=15)
+          def dims(url):
+              with req(url,True) as res: data=res.read(524288)
+              if data[:2]!=b'\xff\xd8': raise ValueError('not JPEG')
+              p=2
+              while p<len(data)-9:
+                  if data[p]!=255: break
+                  while data[p]==255: p+=1
+                  marker=data[p]; p+=1
+                  if marker in (0xD8,0xD9,0x01) or 0xD0<=marker<=0xD7: continue
+                  if marker==0xDA: break
+                  n=int.from_bytes(data[p:p+2],'big')
+                  if marker in (0xC0,0xC1,0xC2,0xC3,0xC5,0xC6,0xC7,0xC9,0xCA,0xCB,0xCD,0xCE,0xCF):
+                      h,w=struct.unpack('>HH',data[p+3:p+7]); return w,h
+                  if n<2: break
+                  p+=n
+              raise ValueError('no dimensions')
+          def check(id):
+              try:
+                  try:
+                      with req('https://unsplash.com/photos/'+id) as r:
+                          page=Page(); page.feed(r.read(3000000).decode('utf-8','replace'))
+                      root=next(u.split('?')[0] for u in page.og if urlsplit(u).hostname=='images.unsplash.com' and '/photo-' in u)
+                  except Exception:
+                      with req('https://unsplash.com/photos/'+id+'/download?force=true',True) as r:
+                          root=r.url.split('?')[0]
+                      if urlsplit(root).hostname!='images.unsplash.com': raise ValueError('unexpected image host')
+                  w,h=dims(root+'?fm=jpg')
+                  retained=min(w,h*16/9)*min(h,w*9/16)/(w*h)
+                  return dict(id=id,url=root,w=w,h=h,retained=round(retained*100,1),ok=w>=3840 and h>=2160 and w>=h and retained>=0.70)
+              except Exception as e: return dict(id=id,error=str(e))
+          ids=sorted(set(x for g in groups.values() for x in g))
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              out=dict((r['id'],r) for r in pool.map(check,ids))
+          for g,ids in groups.items():
+              print('CANDIDATES '+json.dumps({'group':g,'items':[out[i] for i in ids]},ensure_ascii=False))
+          PY
